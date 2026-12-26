@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tasogBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="tasogGlass" x1="14" y1="16" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.86"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#tasogBg)"/>
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Stylized Folder Silhouette -->
+  <path d="M15 22.5C15 20.0147 17.0147 18 19.5 18H27.2C28.35 18 29.45 18.48 30.23 19.32L32.1 21.35C32.48 21.76 33.01 22 33.57 22H44.5C46.9853 22 49 24.0147 49 26.5V41.5C49 43.9853 46.9853 46 44.5 46H19.5C17.0147 46 15 43.9853 15 41.5V22.5Z" fill="url(#tasogGlass)"/>
+  <!-- Bidirectional Transfer Mark -->
+  <path d="M27.5 39V29.5M27.5 29.5L24 33M27.5 29.5L31 33" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36.5 29V38.5M36.5 38.5L33 35M36.5 38.5L40 35" stroke="#4f46e5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

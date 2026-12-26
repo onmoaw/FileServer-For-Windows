@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TASOG File Server</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+    <div id="previewPopup" class="preview-popup"></div>
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <header class="header">
+        <div class="logo">
+            <img class="logo-mark" src="/favicon.svg" alt="TASOG File Server logo" width="38" height="38">
+            <span>TASOG File Server</span>
+        </div>
+
+        <div class="header-actions">
+            <button type="button" class="user-pill magnetic-btn" id="userPill" onclick="openNameModal(true, null, this)" title="Click to change your name">
+                <span class="user-avatar" id="userAvatar" aria-hidden="true">?</span>
+                <span><strong id="currentUserName">Guest</strong></span>
+            </button>
+
+            <button type="button" class="refresh magnetic-btn" onclick="loadFiles()">
+                <span class="glass-icon-chip" aria-hidden="true">
+                    <svg class="ui-icon" viewBox="0 0 24 24">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                    </svg>
+                </span>
+                <span>Refresh</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="layout">
+            <!-- =====================================================
+                 FILE LIST
+                 ===================================================== -->
+            <section class="panel">
+                <div class="panel-header">
+                    <div class="panel-header-row">
+                        <div class="breadcrumb" id="breadcrumb"></div>
+
+                        <label class="squash-toggle" title="Toggle hover file preview">
+                            <input type="checkbox" id="previewToggle" checked>
+                            <span class="squash-track">
+                                <span class="squash-thumb"></span>
+                            </span>
+                            <span class="squash-label">Hover Preview</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <div class="search-field" id="searchField">
+                            <button type="button" class="search-trigger" id="searchTrigger" aria-label="Search current folder">
+                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                            </button>
+                            <input
+                                class="search"
+                                id="search"
+                                type="search"
+                                placeholder="Filter current folder..."
+                                oninput="renderFiles()">
+                        </div>
+
+                        <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Filter by item type">
+                            <div class="tab-glide-pill" id="tabGlidePill" aria-hidden="true"></div>
+                            <button type="button" class="filter-tab active" data-filter="all" onclick="setTypeFilter('all', this)">All</button>
+                            <button type="button" class="filter-tab" data-filter="folder" onclick="setTypeFilter('folder', this)">Folders</button>
+                            <button type="button" class="filter-tab" data-filter="file" onclick="setTypeFilter('file', this)">Files</button>
+                            <button type="button" class="filter-tab" data-filter="fav" onclick="setTypeFilter('fav', this)">Liked</button>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <span id="folderSummary" class="folder-summary"></span>
+                        <button
+                            type="button"
+                            class="history-button magnetic-btn"
+                            onclick="showDownloadHistory(this)">
+                            <span class="glass-icon-chip" aria-hidden="true">
+                                <svg class="ui-icon" viewBox="0 0 24 24">
+                                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                    <polyline points="3 3 3 8 8 8"/>
+                                    <polyline points="12 7 12 12 15 14"/>
+                                </svg>
+                            </span>
+                            <span>Transfer History</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="fileList" class="file-list">
+                    <div class="empty">Loading...</div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 UPLOAD
+                 ===================================================== -->
+            <section class="panel">
+                <div class="upload-panel">
+                    <h2 class="upload-title">Upload Files</h2>
+                    <p class="upload-description">
+                        Upload files directly to the <strong>Uploads</strong> folder.
+                    </p>
+
+                    <div class="upload-box" id="dropZone">
+                        <div class="upload-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/>
+                                <polyline points="16 16 12 12 8 16"/>
+                                <line x1="12" y1="12" x2="12" y2="21"/>
+                            </svg>
+                        </div>
+                        <div class="upload-heading">Drag &amp; drop files here</div>
+                        <div class="upload-description-small">
+                            Select individual files or an entire folder. Folder structure is preserved.
+                        </div>
+
+                        <input type="file" id="fileInput" multiple hidden>
+                        <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+
+                        <div class="upload-picker-buttons">
+                            <button type="button" class="choose-button magnetic-btn" id="chooseButton">
+                                <span class="glass-icon-chip" aria-hidden="true">
+                                    <svg class="ui-icon" viewBox="0 0 24 24">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                        <line x1="12" y1="18" x2="12" y2="12"/>
+                                        <line x1="9" y1="15" x2="15" y2="15"/>
+                                    </svg>
+                                </span>
+                                <span>Choose Files</span>
+                            </button>
+                            <button type="button" class="choose-button magnetic-btn" id="chooseFolderButton">
+                                <span class="glass-icon-chip" aria-hidden="true">
+                                    <svg class="ui-icon" viewBox="0 0 24 24">
+                                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                                        <line x1="12" y1="11" x2="12" y2="17"/>
+                                        <line x1="9" y1="14" x2="15" y2="14"/>
+                                    </svg>
+                                </span>
+                                <span>Choose Folder</span>
+                            </button>
+                        </div>
+
+                        <div class="selected-files-header" id="selectedFilesHeader" style="display:none;">
+                            <span id="selectedCountLabel">0 files</span>
+                            <button type="button" class="hold-clear-btn" id="holdClearBtn">
+                                <span class="hold-fill"></span>
+                                <span class="hold-label">Hold to Clear</span>
+                            </button>
+                        </div>
+
+                        <div class="selected-files" id="selectedFiles">
+                            <div class="no-files">No files selected</div>
+                        </div>
+                    </div>
+
+                    <button id="uploadButton" class="upload-button magnetic-btn" disabled>
+                        <span class="upload-btn-progress-fill" id="uploadBtnProgressFill"></span>
+                        <span class="upload-btn-content" id="uploadBtnContent">
+                            <span class="glass-icon-chip" aria-hidden="true">
+                                <svg class="ui-icon" viewBox="0 0 24 24">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </span>
+                            <span>Upload Files</span>
+                        </span>
+                    </button>
+                    <div id="uploadStatus" class="status"></div>
+
+                    <div class="destination">
+                        <span class="glass-icon-chip" aria-hidden="true">
+                            <svg class="ui-icon" viewBox="0 0 24 24">
+                                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                            </svg>
+                        </span>
+                        <span>Destination: <strong>/Uploads</strong></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="downloadHistoryModal" class="history-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="history-dialog" id="historyDialog">
+            <div class="history-header">
+                <div class="history-title-group">
+                    <h2>Transfer History</h2>
+                    <div class="filter-tabs" id="historyTabs" role="tablist" aria-label="Transfer history type">
+                        <div class="tab-glide-pill" id="historyGlidePill" aria-hidden="true"></div>
+                        <button type="button" class="filter-tab active" data-history="downloads" onclick="setHistoryTab('downloads', this)">Downloads</button>
+                        <button type="button" class="filter-tab" data-history="uploads" onclick="setHistoryTab('uploads', this)">Uploads</button>
+                    </div>
+                </div>
+                <div class="history-header-actions">
+                    <input
+                        type="search"
+                        id="historySearch"
+                        class="history-search"
+                        placeholder="Filter by file, user, IP, device..."
+                        oninput="renderDownloadHistory()">
+                    <button type="button" class="history-close" onclick="closeDownloadHistory()" aria-label="Close">×</button>
+                </div>
+            </div>
+            <div id="downloadHistoryContent" class="history-content">Loading...</div>
+        </div>
+    </div>
+
+    <div id="nameModal" class="name-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <form class="name-dialog" id="nameDialog" onsubmit="submitUserName(event)">
+            <div class="name-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+            </div>
+            <h2 id="nameModalTitle">Welcome to TASOG File Server</h2>
+            <p id="nameModalSubtitle">Enter your name once to continue. It will be saved in this browser for future visits.</p>
+
+            <input
+                type="text"
+                id="userNameInput"
+                class="name-input"
+                placeholder="Enter your name"
+                maxlength="100"
+                autocomplete="name">
+
+            <div id="nameModalError" class="name-error"></div>
+
+            <div class="name-actions">
+                <button type="button" id="nameCancelButton" class="name-cancel" onclick="closeNameModal()">Cancel</button>
+                <button type="submit" class="name-submit magnetic-btn">Continue</button>
+            </div>
+        </form>
+    </div>
+
+    <footer class="footer">
+        <span>Powered By</span>
+        <a href="https://www.onmoeon.online/" target="_blank" rel="noopener noreferrer" class="onmoeon-link">
+            <span class="onmoeon-text">ONMOEON</span>
+        </a>
+    </footer>
+
+    <div id="devtoolsOverlay" class="devtools-overlay" aria-hidden="true">
+        <div class="devtools-card">
+            <div class="devtools-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <h2>Developer Tools Detected</h2>
+            <p>Please close Developer Tools to continue using TASOG File Server.</p>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

@@ -44,6 +44,13 @@ ScaffoldingReadMe.txt
 *~
 CodeCoverage/
 
+# Visual Studio / IDE user-specific files
+.vs/
+*.user
+*.suo
+*.sln.docstates
+Properties/PublishProfiles/*.pubxml.user
+
 # MSBuild Binary and Structured Log
 *.binlog
 
